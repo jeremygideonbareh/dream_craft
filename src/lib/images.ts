@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 
 // Content images are "asset:<file>" (bundled with the site) or a full URL
 // (uploaded to the site-media bucket from the admin panel).
@@ -11,3 +12,13 @@ export function resolveImage(ref: string): ImageMetadata | string | null {
 }
 
 export const url = (path = '') => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
+
+// A large WebP version for the photo viewer, sharp enough to zoom into.
+export async function fullImage(ref: string, width = 1600): Promise<string> {
+  const img = resolveImage(ref);
+  if (!img) return '';
+  const out = typeof img === 'string'
+    ? await getImage({ src: img, inferSize: true, width, format: 'webp' })
+    : await getImage({ src: img, width: Math.min(width, img.width), format: 'webp' });
+  return out.src;
+}

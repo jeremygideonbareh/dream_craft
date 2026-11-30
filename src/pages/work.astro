@@ -2,13 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Pic from '../components/Pic.astro';
 import { loadContent } from '../content/load';
-import { url } from '../lib/images';
+import { url, fullImage } from '../lib/images';
+import Lightbox from '../components/Lightbox.astro';
 
 const { work, products, gallery, settings } = await loadContent();
 const items = gallery.filter((g) => g.visible);
 const cats = products.filter((p) => p.visible);
 const shortOf = Object.fromEntries(products.map((p) => [p.id, p.short]));
 const count = (id: string) => items.filter((g) => g.product === id).length;
+const full = await Promise.all(items.map((g) => fullImage(g.image)));
 ---
 <Base page="work" title={work.eyebrow} description={`${work.lede} ${settings.brand.description}`}>
   <section class="phead">
@@ -30,13 +32,14 @@ const count = (id: string) => items.filter((g) => g.product === id).length;
 
   <section class="work">
     <div class="wrap">
-      <div class="work__grid" id="workGrid" data-skew>
-        {items.map((g) => (
-          <a class="tile" data-cat={g.product} data-drift="0.05" href={url(`quote/?product=${g.product}&ref=${encodeURIComponent(g.id)}`)} data-cursor="Like this">
+      <div class="work__grid" id="workGrid" data-skew data-lb-group>
+        {items.map((g, i) => (
+          <a class="tile" data-cat={g.product} data-drift="0.05" href={url(`quote/?product=${g.product}&ref=${encodeURIComponent(g.id)}`)} data-cursor="View"
+            data-lb data-lb-src={full[i]} data-lb-title={g.title} data-lb-sub={shortOf[g.product] ?? ''}>
             <Pic src={g.image} alt={g.alt} widths={[240, 360, 640]} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 45vw, 30vw" />
             <span class="tile__cap">
               <span><b>{g.title}</b><small>{shortOf[g.product] ?? ''}</small></span>
-              <span class="tile__go">{work.quoteThis}</span>
+              <span class="tile__go" data-lb-skip>{work.quoteThis}</span>
             </span>
           </a>
         ))}
@@ -49,6 +52,8 @@ const count = (id: string) => items.filter((g) => g.product === id).length;
       <p class="pk__note" data-reveal="fade">{work.instagramLine} <a href={settings.contact.instagramUrl} target="_blank" rel="noopener">{settings.contact.instagramHandle} ↗</a></p>
     </div>
   </section>
+
+  <Lightbox />
 
   <script>
     import '../scripts/motion/work';

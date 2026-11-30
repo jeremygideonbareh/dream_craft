@@ -106,6 +106,18 @@ export const defaults = {
       // sent from the studio panel to the customer, with their link
       customerMessage: 'Hi {name}, thank you for confirming your order {ref}. You can make the full payment of {amount} here: {link}',
     },
+    // the photo viewer on the home page wall and the Work page
+    lightbox: {
+      close: 'Close',
+      previous: 'Previous photo',
+      next: 'Next photo',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      hintTouch: 'Pinch or double-tap to zoom',
+      hintMouse: 'Click or scroll to zoom',
+      quote: 'Quote something like this',
+      of: 'of',
+    },
     // what Google shows for each page. Leave a box empty to use the page's own wording.
     seo: {
       googleVerification: '',
@@ -115,7 +127,7 @@ export const defaults = {
       },
       work: {
         title: 'Our Work: Wedding Invitations, Bouquets & Gifts | Mynséra',
-        description: 'Wedding invitations, bridal bouquets, ring holders and keepsakes made by Mynséra (formerly Dream Craft) in Shillong. Tap any piece to start a quote.',
+        description: 'Wedding invitations, bridal bouquets, ring holders and keepsakes made by Mynséra (formerly Dream Craft) in Shillong. Tap any piece to see it up close.',
       },
       pricing: {
         title: 'Wedding Invitation Prices & Packages | Mynséra, Shillong',

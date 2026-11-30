@@ -1,0 +1,96 @@
+---
+// Photo viewer for gallery tiles. Any link with data-lb opens here instead of
+// following its href (the href, a quote link, still works without JavaScript
+// and inside the viewer as "Quote something like this").
+// Tile attributes: data-lb-src (large image), data-lb-title, data-lb-sub.
+import { loadContent } from '../content/load';
+const { settings } = await loadContent();
+const t = settings.lightbox;
+---
+<dialog class="lb" id="lb" aria-label={t.close} data-of={t.of} data-hint-touch={t.hintTouch} data-hint-mouse={t.hintMouse}>
+  <div class="lb__bar">
+    <span class="lb__count" id="lbCount" aria-live="polite"></span>
+    <div class="lb__tools">
+      <button type="button" class="lb__btn" id="lbOut" aria-label={t.zoomOut} title={t.zoomOut}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+      </button>
+      <button type="button" class="lb__btn" id="lbIn" aria-label={t.zoomIn} title={t.zoomIn}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      <button type="button" class="lb__btn lb__btn--close" id="lbClose" aria-label={t.close} title={t.close}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="lb__stage" id="lbStage">
+    <img class="lb__img" id="lbImg" alt="" draggable="false" />
+    <span class="lb__hint" id="lbHint"></span>
+  </div>
+
+  <button type="button" class="lb__nav lb__nav--prev" id="lbPrev" aria-label={t.previous} title={t.previous}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class="lb__nav lb__nav--next" id="lbNext" aria-label={t.next} title={t.next}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+
+  <div class="lb__foot">
+    <p class="lb__cap"><b id="lbTitle"></b><small id="lbSub"></small></p>
+    <a class="btn btn--quote lb__quote" id="lbQuote" href="#"><span>{t.quote}</span></a>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/lightbox';
+</script>
+
+<style>
+  .lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;
+    background:rgba(24,17,13,.985);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--cream);overflow:hidden;display:none;grid-template-rows:auto 1fr auto;z-index:1000}
+  .lb[open]{display:grid;animation:lb-in .35s var(--ease) both}
+  .lb::backdrop{background:transparent}
+  @keyframes lb-in{from{opacity:0}to{opacity:1}}
+
+  .lb__bar{display:flex;align-items:center;justify-content:space-between;padding:max(.8rem,env(safe-area-inset-top)) clamp(.9rem,3vw,1.6rem) .6rem;gap:1rem;position:relative;z-index:2}
+  .lb__count{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+  .lb__tools{display:flex;gap:.5rem}
+  .lb__btn,.lb__nav{display:grid;place-items:center;border:1px solid rgba(251,245,236,.22);background:rgba(251,245,236,.06);color:inherit;border-radius:50%;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+  .lb__btn{width:2.6rem;height:2.6rem}
+  .lb__btn:hover,.lb__nav:hover{background:rgba(251,245,236,.16);border-color:rgba(251,245,236,.5)}
+  .lb__btn:disabled{opacity:.3;cursor:default}
+  .lb svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  .lb__stage{position:relative;overflow:hidden;touch-action:none;min-height:0;cursor:zoom-in}
+  .lb__stage.is-zoomed{cursor:grab}
+  .lb__stage.is-dragging{cursor:grabbing}
+  /* centred and kept inside the stage whatever the photo's shape */
+  .lb__img{position:absolute;inset:0;margin:auto;max-width:min(92%,1400px);max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-select:none;
+    transform-origin:center center;will-change:transform;border-radius:6px}
+  .lb__img.is-swapping{transition:none}
+  .lb__stage.is-animating .lb__img{transition:transform .3s var(--ease)}
+  .lb__hint{position:absolute;left:50%;bottom:.8rem;transform:translateX(-50%);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+    background:rgba(28,20,15,.7);padding:.45rem .9rem;border-radius:99px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+  .lb__hint.is-gone{opacity:0}
+
+  .lb__nav{position:absolute;top:50%;transform:translateY(-50%);width:3.2rem;height:3.2rem;z-index:2}
+  .lb__nav--prev{left:clamp(.5rem,2vw,1.4rem)}
+  .lb__nav--next{right:clamp(.5rem,2vw,1.4rem)}
+  .lb__nav[hidden]{display:none}
+
+  .lb__foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    padding:.8rem clamp(.9rem,3vw,1.6rem) max(1rem,env(safe-area-inset-bottom));position:relative;z-index:2}
+  .lb__cap{margin:0;display:flex;flex-direction:column;gap:.15rem;min-width:0}
+  .lb__cap b{font-family:var(--f-disp);font-weight:500;font-size:clamp(1.1rem,2vw,1.5rem)}
+  .lb__cap small{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--blush-2,#e8c4b0)}
+
+  @media (max-width:700px){
+    .lb__nav{width:2.6rem;height:2.6rem;background:rgba(24,17,13,.55);border-color:rgba(251,245,236,.3)}
+    .lb__img{max-width:100%;border-radius:0}
+    .lb__quote{width:100%;justify-content:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lb[open]{animation:none}
+    .lb__stage.is-animating .lb__img{transition:none}
+  }
+</style>

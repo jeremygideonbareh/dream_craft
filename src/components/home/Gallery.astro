@@ -4,12 +4,15 @@
 // whole wall. Motion lives in scripts/motion/home.ts (wall()).
 import Pic from '../Pic.astro';
 import { loadContent } from '../../content/load';
-import { url } from '../../lib/images';
-const { home, gallery } = await loadContent();
+import { url, fullImage } from '../../lib/images';
+import Lightbox from '../Lightbox.astro';
+const { home, gallery, products } = await loadContent();
+const shortOf = Object.fromEntries(products.map((p) => [p.id, p.short]));
 const g = home.gallery;
 // the wall is designed to fit one screen, so it shows the first twelve;
 // the Work page shows every photo
 const items = gallery.filter((x) => x.visible).slice(0, 12);
+const full = await Promise.all(items.map((x) => fullImage(x.image)));
 ---
 <section class="gal" id="gallery">
   <div class="gal__pin" data-gal-pin>
@@ -17,10 +20,11 @@ const items = gallery.filter((x) => x.visible).slice(0, 12);
       <h2 class="h-lg">{g.title} <span class="it">{g.titleAccent}</span></h2>
       <a href={url('work/')} class="link link--light magnetic" data-cursor="All">{g.link} <i>→</i></a>
     </div>
-    <ul class="wall" data-wall>
+    <ul class="wall" data-wall data-lb-group>
       {items.map((x, i) => (
         <li class:list={['wall__tile', { 'wall__tile--hero': i === 0 }]} data-wall-tile>
-          <a class="wall__link" href={url(`quote/?product=${x.product}&ref=${encodeURIComponent(x.id)}`)} data-cursor="Like this">
+          <a class="wall__link" href={url(`quote/?product=${x.product}&ref=${encodeURIComponent(x.id)}`)} data-cursor="View"
+            data-lb data-lb-src={full[i]} data-lb-title={x.title} data-lb-sub={shortOf[x.product] ?? ''}>
             <div class="wall__img" data-wall-img>
               <Pic src={x.image} alt={x.alt} widths={i === 0 ? [600, 1000, 1400] : [240, 360, 640, 900]} sizes={i === 0 ? '(max-width: 900px) 92vw, 34vw' : '(max-width: 900px) 46vw, 17vw'} />
             </div>
@@ -31,3 +35,4 @@ const items = gallery.filter((x) => x.visible).slice(0, 12);
     </ul>
   </div>
 </section>
+<Lightbox />
