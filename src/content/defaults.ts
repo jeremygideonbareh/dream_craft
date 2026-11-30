@@ -190,7 +190,7 @@ export const defaults = {
         { title: 'Made by hand, delivered', text: 'Crafted in our Shillong studio and dispatched by courier.' },
       ],
     },
-    gallery: { title: 'From the', titleAccent: 'studio', link: 'All work', itemHint: 'Quote something like this →' },
+    gallery: { title: 'From the', titleAccent: 'studio', link: 'All work', itemHint: 'Tap to view →' },
     packages: {
       eyebrow: 'Invitation packages',
       title: 'Pick a starting',
@@ -220,7 +220,7 @@ export const defaults = {
     title: 'Made for',
     titleAccent: 'real',
     titleEnd: 'celebrations',
-    lede: 'Tap anything you love to start a quote with it attached as your inspiration.',
+    lede: 'Tap any piece to see it up close, then start a quote with it attached as your inspiration.',
     emptyTitle: 'Photos of this category are coming soon.',
     emptyText: 'We still make it. Tell us what you have in mind.',
     instagramLine: 'More on Instagram:',
